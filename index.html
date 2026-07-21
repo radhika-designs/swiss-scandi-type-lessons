@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Principles — Learning Decks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1B2A44;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    line-height: 1.5;
+  }
+  header.page-header {
+    padding: 32px 24px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header.page-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  header.page-header p {
+    font-size: 13px;
+    color: #5a6478;
+    margin: 0;
+  }
+  nav.toc {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  nav.toc a {
+    font-size: 12px;
+    text-decoration: none;
+    color: var(--ink);
+    border: 1px solid rgba(27,42,68,0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  section.deck {
+    padding: 40px 24px 56px;
+  }
+  .deck-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .deck-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .deck-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .deck-header .deck-meta {
+    font-size: 12px;
+    opacity: 0.65;
+  }
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .chip {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(27,42,68,0.3);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chip.active {
+    border-color: var(--ink);
+    background: rgba(255,255,255,0.55);
+  }
+  .controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .progress {
+    font-size: 12px;
+    opacity: 0.7;
+  }
+  .shuffle-btn {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(27,42,68,0.3);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .flashcard {
+    background: transparent;
+    border: 1px solid rgba(27,42,68,0.22);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 128px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: border-color 0.15s ease;
+  }
+  .flashcard:hover {
+    border-color: rgba(27,42,68,0.45);
+  }
+  .flashcard .cat-label {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .flashcard .card-body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .flashcard .card-body.question {
+    font-weight: 600;
+  }
+  .flashcard .card-body.answer {
+    font-weight: 400;
+    opacity: 0.85;
+  }
+  .empty-deck {
+    padding: 40px 24px;
+    text-align: center;
+    opacity: 0.5;
+    font-size: 14px;
+    border: 1px dashed rgba(27,42,68,0.3);
+    border-radius: 10px;
+  }
+  footer {
+    padding: 24px;
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1>Design Principles — Learning Decks</h1>
+  <p>Flip-card review, mined from learning sessions. One section per topic, more added over time.</p>
+</header>
+
+<nav class="toc" id="toc"></nav>
+
+<div id="decks-container"></div>
+
+<footer>Cards flip on click · filter by category within each section · shuffle to test recall out of order</footer>
+
+<script>
+/* ============================================================
+   DECK DATA
+   To add a new deck later (e.g. Scandi, Layout Composition):
+   push a new object into the `decks` array below, following
+   the same shape. bg/text/accent should come from that design
+   system's real reference palette.
+   ============================================================ */
+
+const decks = [
+  {
+    id: "swiss",
+    title: "Swiss Design",
+    bg: "#F3EDE1",       /* cream paper */
+    ink: "#1B2A44",      /* navy ink */
+    accent: "#A3383A",   /* brick red */
+    categories: { grid: "Grid", balance: "Balance", type: "Typography", color: "Color" },
+    cards: [
+      {cat:"grid", q:"What's the actual tell for a real grid vs. accidental cleanliness?", a:"Left edges. Different-sized elements sharing the same left x-position = grid-aligned. Browser default stacking isn't a considered grid."},
+      {cat:"grid", q:"Margin vs. padding vs. gutter?", a:"Margin = outer page edge. Padding = inside an element. Gutter = space between grid columns specifically."},
+      {cat:"grid", q:"Grid alignment feels sharp but isn't symmetrical — what's the distinction?", a:"Alignment ≠ symmetry. Elements share invisible edges without mirroring around a center axis — that's the actual Swiss break from classical layout."},
+      {cat:"grid", q:"'Left third' — what does 'third' refer to?", a:"Horizontal division of page width into 3 equal strips. Top/middle/bottom is a separate, vertical axis — don't conflate the two."},
+      {cat:"balance", q:"Why asymmetry instead of symmetry?", a:"Symmetry forces content into a decorative mold. Asymmetry lets real content hierarchy shape the layout — form follows function."},
+      {cat:"balance", q:"Two ways an asymmetric layout still balances?", a:"Weight-for-weight (bold vs. bold, punchy) or density-for-area (small dense mass vs. large sparse space, calm/airy)."},
+      {cat:"balance", q:"Client says whitespace is wasted — what's the sharp reply?", a:"Name Hick's Law: more choices slow decisions. Ask what the addition gives the user vs. what it costs their attention — flip the burden onto the addition."},
+      {cat:"balance", q:"What job does whitespace actually do, structurally?", a:"It's an active element — creates pause, hierarchy, and forces a single scan path. Not empty leftover space."},
+      {cat:"balance", q:"No size/weight contrast available — how do you still build order with plain body text?", a:"Proximity tools: line-height/leading, paragraph spacing (bigger gap = new idea), column width, consistent indentation — Gestalt proximity substitutes for visual weight."},
+      {cat:"balance", q:"Four independent levers of visual weight?", a:"Size, boldness/weight, color/fill, and position in scan order. They combine or override — a small colored button can out-compete a large plain text block."},
+      {cat:"type", q:"How many typefaces in strict Swiss design?", a:"One family only. All variation comes from weight, size, and case — never by switching fonts."},
+      {cat:"type", q:"Tracking vs. kerning vs. leading?", a:"Tracking = uniform spacing across a whole word/line. Kerning = spacing between one specific letter pair. Leading = vertical space between lines."},
+      {cat:"type", q:"What actually creates the Dominant/Secondary/Tertiary ladder?", a:"A real, unmistakable jump in size AND weight between tiers — a 10-20% size drop reads as accidental, not intentional."},
+      {cat:"type", q:"Mixed-typeface card mistake — what's the fix?", a:"One sans-serif everywhere. The title's specialness comes from being Bold, not from switching to a serif/script font."},
+      {cat:"type", q:"Base body text size — print vs. digital?", a:"Print: ~9-12pt, close reading distance. Digital: 16px is the near-universal standard, holding steady across mobile and desktop."},
+      {cat:"type", q:"Body text vs. paragraph — same thing?", a:"Body text is the style (font/size/weight for reading content). A paragraph is the content unit built from that style."},
+      {cat:"type", q:"Swiss type scale — how many sizes, and where does microcopy fit?", a:"Typically 4-6 sizes mapped to fixed roles (display/headline/subhead/body/caption). Microcopy reuses the caption or body size — differentiated by weight/color, not a new size."},
+      {cat:"type", q:"Swiss stance on italics and underlines?", a:"Italics rare/avoided — Swiss grotesques often have weak 'oblique' slants, not true italics. Underline avoided except functional links; emphasis comes from bold or color."},
+      {cat:"type", q:"If the rules are so fixed (one font, one scale, one grid), how do designers get real variety?", a:"From grid density choice (6/8/12 columns), deliberate weight assignment (one clear dominant element), and density contrast across the layout — not from breaking the rules."},
+      {cat:"type", q:"Legibility floor for small/light captions?", a:"Rarely below ~11-12px on screen. If weight is Light, size shouldn't drop below ~14px to compensate — otherwise bump to Regular weight instead."},
+      {cat:"color", q:"Is Swiss design strictly black/white/one accent?", a:"No — corrected: real Swiss posters used bold flat multi-color palettes. What's constant is a closed, high-contrast, flat palette — not a fixed count."},
+      {cat:"color", q:"Hierarchy violation vs. system violation?", a:"Hierarchy violation: something visually competes for attention. System violation: the closed palette itself is broken — even if nothing visually clashes."},
+      {cat:"color", q:"Is gray a color that spends from the accent budget?", a:"No — gray is neutral (zero hue), so it's free. Desaturated hues like pale pink still spend from the budget — they're quiet, not neutral."},
+      {cat:"color", q:"Red word inside a black headline — violation or fine?", a:"Fine. Same-sentence, same-size emphasis doesn't create a second element. The real trigger is structural separation — own line, own size, own position."},
+      {cat:"color", q:"Red headline + red button, different sizes — violation?", a:"Fine — reads as one consistent system signal. Only risky if they also match in size/weight, creating two equally strong focal points."},
+      {cat:"color", q:"Word vs. punctuation vs. rule line as accent placement — safest to riskiest?", a:"Pure graphic devices (lines, rules) are safest — zero content, read as structure. Punctuation is near-safe. Words carry real meaning and can compete if isolated."},
+      {cat:"color", q:"What's the 'reading-path test' for placing accent color?", a:"Does the color sit where the eye is already heading, or does it force a detour? On-path placement (like a red period at a sentence's end) is safest."},
+      {cat:"color", q:"Same hue, two different shades — automatically fine?", a:"Only if functional — hover, pressed, disabled states derived from one base. An independently chosen second shade with no functional reason still counts as a second color decision."},
+      {cat:"color", q:"Criteria for picking an accent color in the first place?", a:"High contrast against black/white; flat/pure, not muted or pastel; one consistent meaning/role per color throughout the piece."}
+    ]
+  },
+  {
+    id: "scandi",
+    title: "Scandinavian Design",
+    bg: "#EDEFEA",
+    ink: "#2B2B26",
+    accent: "#8A9A8E",
+    categories: {},
+    cards: []
+  },
+  {
+    id: "composition",
+    title: "Layout Composition",
+    bg: "#F1E9EC",
+    ink: "#3A2A32",
+    accent: "#B98A9A",
+    categories: {},
+    cards: []
+  }
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+
+const state = {};
+
+function buildToc() {
+  const toc = document.getElementById("toc");
+  decks.forEach(deck => {
+    const a = document.createElement("a");
+    a.href = "#" + deck.id;
+    a.textContent = deck.title;
+    toc.appendChild(a);
+  });
+}
+
+function buildDecks() {
+  const container = document.getElementById("decks-container");
+  decks.forEach(deck => {
+    state[deck.id] = { activeCat: "all", flipped: new Set(), order: deck.cards.map((c,i)=>i) };
+
+    const section = document.createElement("section");
+    section.className = "deck";
+    section.id = deck.id;
+    section.style.background = deck.bg;
+    section.style.color = deck.ink;
+
+    const inner = document.createElement("div");
+    inner.className = "deck-inner";
+
+    const headerRow = document.createElement("div");
+    headerRow.className = "deck-header";
+    const h2 = document.createElement("h2");
+    h2.textContent = deck.title;
+    const meta = document.createElement("span");
+    meta.className = "deck-meta";
+    meta.textContent = deck.cards.length + " cards";
+    headerRow.appendChild(h2);
+    headerRow.appendChild(meta);
+    inner.appendChild(headerRow);
+
+    if (deck.cards.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-deck";
+      empty.textContent = "No cards yet — added after a future learning session.";
+      inner.appendChild(empty);
+      section.appendChild(inner);
+      container.appendChild(section);
+      return;
+    }
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    inner.appendChild(chips);
+
+    const controlsRow = document.createElement("div");
+    controlsRow.className = "controls-row";
+    const progress = document.createElement("span");
+    progress.className = "progress";
+    const shuffleBtn = document.createElement("button");
+    shuffleBtn.className = "shuffle-btn";
+    shuffleBtn.textContent = "Shuffle";
+    controlsRow.appendChild(progress);
+    controlsRow.appendChild(shuffleBtn);
+    inner.appendChild(controlsRow);
+
+    const grid = document.createElement("div");
+    grid.className = "card-grid";
+    inner.appendChild(grid);
+
+    section.appendChild(inner);
+    container.appendChild(section);
+
+    function renderChips() {
+      chips.innerHTML = "";
+      const catKeys = ["all", ...Object.keys(deck.categories)];
+      catKeys.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "chip" + (state[deck.id].activeCat === c ? " active" : "");
+        b.textContent = c === "all" ? "All" : deck.categories[c];
+        b.style.borderColor = state[deck.id].activeCat === c ? deck.ink : "rgba(0,0,0,0.25)";
+        b.onclick = () => { state[deck.id].activeCat = c; renderChips(); renderGrid(); };
+        chips.appendChild(b);
+      });
+    }
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      const st = state[deck.id];
+      const visible = st.order.filter(i => st.activeCat === "all" || deck.cards[i].cat === st.activeCat);
+      visible.forEach(i => {
+        const card = deck.cards[i];
+        const isFlipped = st.flipped.has(i);
+        const el = document.createElement("div");
+        el.className = "flashcard";
+        el.style.borderColor = "rgba(0,0,0,0.18)";
+
+        const label = document.createElement("div");
+        label.className = "cat-label";
+        label.textContent = deck.categories[card.cat] || "";
+
+        const body = document.createElement("div");
+        body.className = "card-body " + (isFlipped ? "answer" : "question");
+        body.textContent = isFlipped ? card.a : card.q;
+
+        el.appendChild(label);
+        el.appendChild(body);
+        el.onclick = () => {
+          if (st.flipped.has(i)) st.flipped.delete(i); else st.flipped.add(i);
+          renderGrid();
+          updateProgress();
+        };
+        grid.appendChild(el);
+      });
+    }
+
+    function updateProgress() {
+      progress.textContent = state[deck.id].flipped.size + " / " + deck.cards.length + " flipped";
+    }
+
+    shuffleBtn.onclick = () => {
+      const st = state[deck.id];
+      st.order = st.order.map(v => [Math.random(), v]).sort((a,b) => a[0]-b[0]).map(x => x[1]);
+      renderGrid();
+    };
+
+    renderChips();
+    renderGrid();
+    updateProgress();
+  });
+}
+
+buildToc();
+buildDecks();
+</script>
+
+</body>
+</html>
